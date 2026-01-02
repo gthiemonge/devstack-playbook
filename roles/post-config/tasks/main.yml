@@ -1,0 +1,21 @@
+- name: Copy local_bashrc
+  copy:
+    src: files/local_bashrc
+    dest: "{{ ansible_facts.user_dir }}/.local_bashrc"
+
+- name: Include local_bashrc in }/.local_bashrc
+  ansible.builtin.blockinfile:
+    path: "{{ ansible_facts.user_dir }}/.bashrc"
+    block: |
+      . $HOME/.local_bashrc
+
+- name: Clone devstack-helpers
+  git:
+    repo: https://github.com/gthiemonge/devstack-helpers
+    dest: "{{ ansible_facts.user_dir }}/devstack-helpers"
+
+- name: Install devstack-helpers
+  ansible.builtin.pip:
+    name: "{{ ansible_facts.user_dir }}/devstack-helpers"
+    editable: true
+    virtualenv: /opt/stack/data/venv/

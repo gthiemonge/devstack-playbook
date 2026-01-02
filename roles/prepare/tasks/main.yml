@@ -1,0 +1,23 @@
+- name: Install requirements
+  ansible.builtin.package:
+    name: 
+    - git
+    - curl
+    state: present
+  become: true
+
+- name: Clone devstack
+  ansible.builtin.git:
+    repo: https://opendev.org/openstack/devstack
+    dest: "{{ ansible_facts.user_dir }}/devstack"
+
+- name: Copy local.conf
+  ansible.builtin.copy:
+    src: files/local.conf
+    dest: "{{ ansible_facts.user_dir }}/local.conf"
+
+- name: Create symlink for local.conf
+  ansible.builtin.file:
+    src: "{{ ansible_facts.user_dir }}/local.conf"
+    dest: "{{ ansible_facts.user_dir }}/devstack/local.conf"
+    state: link

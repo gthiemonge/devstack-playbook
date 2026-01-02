@@ -1,0 +1,51 @@
+# ssh-agent
+ssh_agent_update () {
+    if ssh-add -l > /dev/null 2>&1; then
+        echo "ssh-agent already configured"
+        return
+    fi
+
+    for auth_sock in /run/user/$(id -u)/*/ssh $(find /tmp/ -type s -wholename "*/ssh-*/agent.*" -user $USER 2> /dev/null); do
+        if [ ! -e $auth_sock ]; then
+            continue
+        fi
+        r=$(SSH_AUTH_SOCK=$auth_sock ssh-add -l 2> /dev/null | wc -l)
+        if [ $r -gt 0 ]; then
+            export SSH_AUTH_SOCK=$auth_sock
+            echo "Using $SSH_AUTH_SOCK with:"
+            ssh-add -l 2> /dev/null
+            break
+        fi
+    done
+}
+alias s=ssh_agent_update
+
+if [ -z "$SSH_AUTH_SOCK" ] || ssh-add -l 2>&1 > /dev/null | grep -q 'Could not open'; then
+    ssh_agent_update
+
+    if [ -n "$SSH_AUTH_SOCK" -a -n "$TMUX" ]; then
+        tmux set-environment SSH_AUTH_SOCK $SSH_AUTH_SOCK
+    fi
+fi
+
+# devstack
+openrc() {
+    if [ -n "$OS_AUTH_URL" ]; then
+        unset $(env | grep -o '^OS_[^=]*')
+    fi
+    eval $(bash -c ". ~/devstack/openrc $1 $2 >/dev/null;env|sed -n '/OS_/ { s/^/export /;p}'")
+}
+
+if [ -e $HOME/devstack/openrc -a -z "$OS_AUTH_URL" ]; then
+    openrc admin
+fi
+
+if [ -n "$OS_USERNAME" ]; then
+    os_prompt="($OS_USERNAME|$OS_PROJECT_NAME)"
+fi
+
+devstack_venv() {
+    . /opt/stack/data/venv/bin/activate
+}
+
+PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]${os_prompt:+$os_prompt}\$ '

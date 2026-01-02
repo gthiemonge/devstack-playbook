@@ -1,0 +1,13 @@
+- hosts: all
+  roles:
+  - role: prepare
+    tags:
+      - prepare
+
+  - role: deploy
+    tags:
+      - deploy
+
+  - role: post-config
+    tags:
+      - post
