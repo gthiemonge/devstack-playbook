@@ -33,7 +33,7 @@ openrc() {
     if [ -n "$OS_AUTH_URL" ]; then
         unset $(env | grep -o '^OS_[^=]*')
     fi
-    eval $(bash -c ". ~/devstack/openrc $1 $2 >/dev/null;env|sed -n '/OS_/ { s/^/export /;p}'")
+    eval $(bash --norc -c ". ~/devstack/openrc $1 $2 >/dev/null;env|sed -n '/OS_/ { s/^/export /;p}'")
 }
 
 if [ -e $HOME/devstack/openrc -a -z "$OS_AUTH_URL" ]; then
